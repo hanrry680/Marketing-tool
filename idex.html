@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>मार्केटिंग ईमेल टूल</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; }
+    h2 { margin-bottom: 8px; }
+    label { display: block; margin-top: 14px; font-weight: bold; }
+    input, textarea, button { width: 100%; padding: 12px; margin-top: 6px; font-size: 16px; box-sizing: border-box; }
+    button { background: #1a73e8; color: white; border: 0; border-radius: 8px; margin-top: 18px; }
+    #status { margin-top: 14px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>प्रोडक्ट ईमेल भेजिए</h2>
+
+  <label>विषय (Subject)</label>
+  <input id="subject" placeholder="हमारा नया प्रोडक्ट">
+
+  <label>मैसेज</label>
+  <textarea id="message" rows="7" placeholder="अपने प्रोडक्ट के बारे में लिखिए..."></textarea>
+
+  <label>कस्टमर के ईमेल (एक लाइन में एक, ज़्यादा से ज़्यादा 10)</label>
+  <textarea id="recipients" rows="6" placeholder="a@example.com&#10;b@example.com"></textarea>
+
+  <button onclick="sendMail()">भेजिए</button>
+  <div id="status"></div>
+
+  <script>
+    const WORKER_URL = "https://silent-wood-20e8.hanrrycavil363.workers.dev/";
+
+    async function sendMail() {
+      const status = document.getElementById("status");
+      const subject = document.getElementById("subject").value.trim();
+      const message = document.getElementById("message").value.trim();
+      const recipients = document.getElementById("recipients").value
+        .split("\n").map(e => e.trim()).filter(e => e);
+
+      if (!subject || !message || recipients.length === 0) {
+        status.textContent = "सब खाने भरिए।";
+        return;
+      }
+      if (recipients.length > 10) {
+        status.textContent = "एक बार में सिर्फ 10 ईमेल।";
+        return;
+      }
+
+      status.textContent = "भेज रहे हैं...";
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject, message, recipients }),
+        });
+        const data = await res.json();
+        status.textContent = data.sent + " ईमेल भेज दिए गए।";
+      } catch (e) {
+        status.textContent = "कुछ गड़बड़ हुई। फिर कोशिश कीजिए।";
+      }
+    }
+  </script>
+</body>
+</html>
