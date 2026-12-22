@@ -55,7 +55,7 @@
           body: JSON.stringify({ subject, message, recipients }),
         });
         const data = await res.json();
-        status.textContent = data.sent + " ईमेल भेज दिए गए।";
+       status.textContent = data.sent + " ईमेल भेज दिए गए। " + (data.error || ""); status.textContent = data.sent + " ईमेल भेज दिए गए।";
       } catch (e) {
         status.textContent = "कुछ गड़बड़ हुई। फिर कोशिश कीजिए।";
       }
